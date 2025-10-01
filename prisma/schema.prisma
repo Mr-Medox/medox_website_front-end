@@ -1,0 +1,196 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  role      UserRole @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  blogPosts BlogPost[]
+  projects  Project[]
+  messages  Message[]
+
+  @@map("users")
+}
+
+model BlogPost {
+  id          String      @id @default(cuid())
+  title       String
+  slug        String      @unique
+  excerpt     String
+  content     String
+  published   Boolean     @default(false)
+  featured    Boolean     @default(false)
+  category    String
+  tags        String[]
+  readTime    String
+  publishedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  // Relations
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@map("blog_posts")
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  description String
+  content     String?
+  image       String
+  category    String
+  industry    String
+  featured    Boolean       @default(false)
+  published   Boolean       @default(true)
+  liveUrl     String?
+  githubUrl   String?
+  results     String?
+  duration    String?
+  budget      String?
+  client      String?
+  challenge   String?
+  solution    String?
+  impact      String?
+  features    String[]
+  technologies String[]
+  gallery     String[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  // Relations
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@map("projects")
+}
+
+model Message {
+  id        String      @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    MessageStatus @default(NEW)
+  source    String?     // Where the message came from (contact form, etc.)
+  metadata  Json?       // Additional data like IP, user agent, etc.
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  // Relations
+  userId String?
+  user   User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("messages")
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  company   String
+  content   String
+  rating    Int      @default(5)
+  project   String?
+  results   String?
+  image     String?
+  featured  Boolean  @default(false)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("testimonials")
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  features    String[]
+  price       String
+  category    String
+  featured    Boolean  @default(false)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("services")
+}
+
+model Analytics {
+  id        String   @id @default(cuid())
+  event     String
+  category  String?
+  properties Json?
+  sessionId String?
+  userId    String?
+  ipAddress String?
+  userAgent String?
+  url       String?
+  createdAt DateTime @default(now())
+
+  @@map("analytics")
+}
+
+model CookieConsent {
+  id        String   @id @default(cuid())
+  sessionId String   @unique
+  necessary Boolean  @default(true)
+  analytics Boolean  @default(false)
+  marketing Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("cookie_consent")
+}
+
+model PortfolioFavorite {
+  id        String   @id @default(cuid())
+  sessionId String
+  projectId String
+  createdAt DateTime @default(now())
+
+  @@unique([sessionId, projectId])
+  @@map("portfolio_favorites")
+}
+
+model SiteSettings {
+  id                String   @id @default(cuid())
+  key               String   @unique
+  value             String
+  description       String?
+  category          String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum MessageStatus {
+  NEW
+  READ
+  REPLIED
+  ARCHIVED
+}
